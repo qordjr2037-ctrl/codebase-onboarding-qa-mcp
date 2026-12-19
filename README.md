@@ -1,5 +1,7 @@
 # Codebase Onboarding & Architecture Q&A MCP (`codebase-onboarding-qa-mcp`)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-qordjr2037-ctrl-codebase-onboarding-qa-mcp-d572603b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-qordjr2037-ctrl-codebase-onboarding-qa-mcp-d572603b)
+
 Offline, zero-dependency Model Context Protocol (MCP) server for engineering onboarding, architecture Q&A cards, `CODEOWNERS` routing, and PR documentation-drift audits.
 
 - **Free Interactive Web Tool**: https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/
