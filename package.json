@@ -1,0 +1,29 @@
+{
+  "name": "codebase-onboarding-qa-mcp",
+  "version": "0.1.0",
+  "description": "Offline codebase onboarding, architecture Q&A cards, CODEOWNERS & doc-drift PR audit MCP.",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "codebase-onboarding-qa-mcp": "bin/codebase-onboarding-qa-mcp.js"
+  },
+  "scripts": {
+    "start": "node bin/codebase-onboarding-qa-mcp.js",
+    "test": "node test/run.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "codebase-onboarding",
+    "codebase-qa",
+    "engineering-onboarding",
+    "codeowners",
+    "doc-drift",
+    "architecture"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/codebase-onboarding-qa-mcp"
+  },
+  "homepage": "https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/"
+}

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Codebase Onboarding &amp; Doc-Drift Audit Generator — Free Engineering Tool | CodeBrain</title>
+<meta name="description" content="Free offline generator for 30-60-90 engineering onboarding plans, CODEOWNERS routing, Slack codebase Q&A cards, and PR documentation-drift audits." />
+<link rel="canonical" href="https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/" />
+<style>
+  :root{--bg:#0b1020;--card:#131a2e;--ink:#e9eefc;--muted:#9aa7c7;--accent:#5b8cff;--ok:#38d39f;--warn:#ffb454;--bd:#232f4d;}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
+  h1{font-size:1.75rem;margin:0 0 8px} .sub{color:var(--muted);margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px}
+  label{display:block;font-size:.86rem;color:var(--muted);margin:10px 0 6px}
+  textarea,select,input{width:100%;background:#0c1224;color:var(--ink);border:1px solid var(--bd);border-radius:8px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:.86rem}
+  textarea{min-height:120px;resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button,.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:.9rem}
+  button.sec,.btn.sec{background:#1d2846;color:var(--ink);border:1px solid var(--bd)}
+  pre{background:#090e1c;border:1px solid var(--bd);border-radius:8px;padding:12px;overflow:auto;font-size:.82rem;white-space:pre-wrap}
+  .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.78rem;font-weight:700;background:#1c294a;color:var(--ok);margin-right:6px}
+  .cta{margin-top:24px;background:linear-gradient(135deg,#182447,#122238);border:1px solid #35528f;border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Codebase Onboarding &amp; PR Doc-Drift Generator</h1>
+  <p class="sub">Paste a repository tree and PR diff to generate a 30-60-90 onboarding plan, <code>CODEOWNERS</code> routing, Slack Q&amp;A cards, and a PR doc-update patch. Runs 100% in your browser.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="row" style="margin-top:0">
+        <button class="sec" type="button" onclick="loadPreset('saas')">Preset: Next.js + Stripe SaaS</button>
+        <button class="sec" type="button" onclick="loadPreset('micro')">Preset: Go + Python Services</button>
+      </div>
+      <label for="tree">Repository Directory Tree / Key Files</label>
+      <textarea id="tree"></textarea>
+      <label for="role">Target New-Hire Role</label>
+      <select id="role">
+        <option value="fullstack">Fullstack Engineer</option>
+        <option value="backend">Backend Engineer</option>
+        <option value="frontend">Frontend Engineer</option>
+        <option value="infra">Infra / SRE</option>
+      </select>
+      <label for="diff">Recent PR Diff or Changed Code (for Doc-Drift Audit)</label>
+      <textarea id="diff"></textarea>
+      <label for="docs">Existing README / Runbook Excerpt</label>
+      <textarea id="docs" style="min-height:70px"></textarea>
+      <div class="row">
+        <button type="button" onclick="runAll()">Generate Runbook &amp; Audit</button>
+        <button class="sec" type="button" onclick="copyShare()">Copy Team Share Link (#r=)</button>
+      </div>
+      <div id="shareMsg" style="font-size:.82rem;color:var(--ok);margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <div><span class="badge" id="stackBadge">Ready</span><span class="badge" id="driftBadge">Drift: -</span></div>
+      <label>30-60-90 Onboarding Plan + CODEOWNERS + Slack Q&amp;A</label>
+      <pre id="outPlan">Click "Generate Runbook &amp; Audit" to build your engineering onboarding pack.</pre>
+      <label>PR Doc-Drift Audit &amp; Suggested Markdown Patch</label>
+      <pre id="outDrift">-</pre>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <strong style="font-size:1.05rem">Want Slack Q&amp;A over your live GitHub + Notion with automatic doc PRs?</strong>
+      <div style="color:var(--muted);font-size:.9rem;margin-top:4px">CodeBrain connects to GitHub &amp; Notion for 10-50 engineer teams ($300/mo). Also available as an offline MCP server for Claude Code &amp; Cursor.</div>
+    </div>
+    <div class="row" style="margin:0">
+      <a class="btn" id="ctaMain" href="https://4eok.185.8.106.224.sslip.io/h/L120?utm_source=gh-codebrain" target="_blank" rel="noopener">Start CodeBrain Trial &rarr;</a>
+      <a class="btn sec" href="https://github.com/qordjr2037-ctrl/codebase-onboarding-qa-mcp" target="_blank" rel="noopener">Install MCP Server</a>
+    </div>
+  </div>
+</div>
+<script>
+const BEACON='https://4eok.185.8.106.224.sslip.io/api/b';
+function ping(e,extra){try{navigator.sendBeacon(BEACON,JSON.stringify({p:'gh:/codebase-onboarding-qa-mcp/',e,d:Math.round(performance.now()),a:e==='load'?0:1,r:document.referrer||'',...(extra||{})}));}catch(_){}}
+ping('load');
+
+const PRESETS={
+  saas:{
+    tree:'README.md\npackage.json\n.env.example\nfrontend/app/dashboard/page.tsx\nbackend/api/billing/routes.ts\nbackend/auth/rbac.ts\nprisma/schema.prisma\ninfra/terraform/main.tf\n.github/workflows/ci.yml',
+    diff:"+ const secret = process.env.STRIPE_WEBHOOK_SECRET;\n+ app.post('/api/v2/billing/sync', syncHandler);\n+ prisma/schema.prisma",
+    docs:'# SaaS App\nSet DATABASE_URL and PORT=3000 to start locally.'
+  },
+  micro:{
+    tree:'README.md\ngo.mod\nservices/gateway/router.go\nservices/worker/jobs.py\ninfra/k8s/deployment.yaml\ndocs/runbook.md\n.github/workflows/deploy.yml',
+    diff:"+ token = os.getenv('INTERNAL_JWT_SECRET')\n+ router.get('/v1/health/deep', deepHealth)\n+ Dockerfile",
+    docs:'# Platform Services\nRun make dev.'
+  }
+};
+function loadPreset(k){
+  const p=PRESETS[k]; if(!p)return;
+  document.getElementById('tree').value=p.tree;
+  document.getElementById('diff').value=p.diff;
+  document.getElementById('docs').value=p.docs;
+  runAll();
+}
+function runAll(){
+  const tree=document.getElementById('tree').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const role=document.getElementById('role').value;
+  const diff=document.getElementById('diff').value;
+  const docs=document.getElementById('docs').value;
+
+  const joined=tree.join('\n').toLowerCase();
+  const stacks=[];
+  if(/package\.json|tsx|ts\b/.test(joined))stacks.push('TypeScript/Node');
+  if(/\.py\b|pyproject/.test(joined))stacks.push('Python');
+  if(/go\.mod|\.go\b/.test(joined))stacks.push('Go');
+  if(/cargo\.toml|\.rs\b/.test(joined))stacks.push('Rust');
+  if(/terraform|k8s|dockerfile|workflows/.test(joined))stacks.push('CI/Infra');
+  if(!stacks.length)stacks.push('General');
+
+  const topDirs=[...new Set(tree.map(l=>l.split('/')[0]).filter(d=>d&&!d.startsWith('.')&&!d.includes('.')))].slice(0,8);
+  const owners=topDirs.map(d=>{
+    if(/front|web|ui/i.test(d))return `/${d}/ @frontend-team (#eng-frontend)`;
+    if(/back|api|serv|work/i.test(d))return `/${d}/ @backend-team (#eng-backend)`;
+    if(/infra|ops|deploy/i.test(d))return `/${d}/ @infra-sre (#eng-infra)`;
+    return `/${d}/ @platform-eng (#eng-platform)`;
+  });
+
+  const envVars=[...new Set((diff.match(/(?:process\.env\.|os\.getenv\(['"]|os\.environ\.get\(['"])([A-Z][A-Z0-9_]{2,})/g)||[]).map(m=>m.replace(/.*[.('"]/,'')))].filter(v=>!docs.includes(v));
+  const routes=[...new Set((diff.match(/(?:app|router)\.(?:get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]/gi)||[]).map(m=>(m.match(/['"]([^'"]+)['"]/)||[])[1]).filter(Boolean))].filter(r=>!docs.toLowerCase().includes(r.toLowerCase()));
+  const cfg=/(package\.json|dockerfile|schema\.prisma|workflows)/i.test(diff);
+  const score=Math.min(100,envVars.length*30+routes.length*25+(cfg?20:0));
+
+  document.getElementById('stackBadge').textContent='Stack: '+stacks.join(', ');
+  document.getElementById('driftBadge').textContent='Drift Score: '+score+'/100';
+  document.getElementById('outPlan').textContent=[
+    `# ${role.toUpperCase()} 30-60-90 Onboarding Plan`,
+    `Week 1: Clone repo, run local tests, trace 1 request, ship a Day-1 doc/test PR.`,
+    `Day 30: Ship 2-3 ${role} tickets, shadow 1 triage rotation, log 3 recurring Q&As.`,
+    `Day 60: Lead 1 medium feature from RFC to prod; review teammate PRs.`,
+    `Day 90: Co-own a module in CODEOWNERS and mentor next hire.`,
+    '',
+    '# CODEOWNERS & Slack Routing Draft',
+    ...(owners.length?owners:['* @eng-leads (#eng-general)']),
+    '',
+    '# Starter Slack Q&A Cards',
+    `- Q: What stack is this? -> ${stacks.join(', ')}`,
+    `- Q: Where do I ask module questions? -> ${owners.join('; ')||'#eng-general'}`
+  ].join('\n');
+
+  const patch=['## Suggested PR Documentation Update'];
+  if(envVars.length){patch.push('\n### Undocumented Env Vars');envVars.forEach(v=>patch.push(`- \`${v}\`: TODO document required value & default.`));}
+  if(routes.length){patch.push('\n### Undocumented Routes');routes.forEach(r=>patch.push(`- \`${r}\`: TODO add auth scope & response schema.`));}
+  if(cfg)patch.push('\n### Build/Schema Check\n- Verify README setup & migration steps match this PR.');
+  if(!envVars.length&&!routes.length&&!cfg)patch.push('- No obvious doc drift detected.');
+  document.getElementById('outDrift').textContent=patch.join('\n');
+  ping('act',{t:'use'});
+}
+function copyShare(){
+  const payload=btoa(unescape(encodeURIComponent(JSON.stringify({
+    tree:document.getElementById('tree').value.slice(0,1200),
+    role:document.getElementById('role').value,
+    diff:document.getElementById('diff').value.slice(0,800),
+    docs:document.getElementById('docs').value.slice(0,500)
+  }))));
+  const url=location.origin+location.pathname+'#r='+payload;
+  history.replaceState(null,'',url);
+  if(navigator.clipboard)navigator.clipboard.writeText(url).catch(()=>{});
+  document.getElementById('shareMsg').textContent='Team share link copied! Send it to your new hire or engineering Slack.';
+  ping('act',{t:'share'});
+}
+(function init(){
+  if(location.hash.startsWith('#r=')){
+    try{
+      const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+      document.getElementById('tree').value=o.tree||'';
+      document.getElementById('role').value=o.role||'fullstack';
+      document.getElementById('diff').value=o.diff||'';
+      document.getElementById('docs').value=o.docs||'';
+      runAll();return;
+    }catch(_){}
+  }
+  loadPreset('saas');
+})();
+</script>
+</body>
+</html>

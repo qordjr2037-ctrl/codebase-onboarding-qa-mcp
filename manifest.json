@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "codebase-onboarding-qa-mcp",
+  "display_name": "Codebase Onboarding & Architecture Q&A MCP",
+  "version": "0.1.0",
+  "description": "Offline MCP server for engineering codebase onboarding plans, architecture Q&A cards, CODEOWNERS routing, and PR doc-drift audits.",
+  "author": {
+    "name": "CodeBrain",
+    "url": "https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/codebase-onboarding-qa-mcp"
+  },
+  "homepage": "https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "bin/codebase-onboarding-qa-mcp.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/codebase-onboarding-qa-mcp.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "generate_onboarding_plan",
+      "description": "Generate a role-tailored 30-60-90 day engineering onboarding plan, critical entry points, and first-week starter tasks from a repository tree."
+    },
+    {
+      "name": "build_codebase_qa_cards",
+      "description": "Generate Slack-ready codebase Q&A cards, architecture ownership map, and CODEOWNERS draft from directory trees and README docs."
+    },
+    {
+      "name": "audit_doc_drift",
+      "description": "Detect undocumented env vars, new API routes, config changes, and stale runbooks from a PR diff or file list, producing a Markdown PR doc patch."
+    }
+  ]
+}
