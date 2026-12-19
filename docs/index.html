@@ -196,14 +196,14 @@ function copyShare(){
 
 <!-- WA-EXPRESS-ORDER-START -->
 <section id="express-order" style="margin:24px auto;max-width:860px;padding:20px;border:2px solid #2563eb;border-radius:12px;background:#f8fafc;color:#0f172a">
-  <h2 style="margin:0 0 6px;font-size:20px">CodeBrain — 1-Click Codebase Onboarding Guide & Q&A Pack</h2>
+  <h2 style="margin:0 0 6px;font-size:20px;color:#16a34a">CodeBrain — 1-Tap Free 60s Codebase Onboarding Pack (No Email · No Card)</h2>
   <p style="margin:0 0 12px;font-size:14px;color:#334155">Submit directly to our production runner — no re-typing. Start with <strong>1 free run(s)</strong> or go straight to Polar checkout.</p>
   <form id="wa-order-form-L120" method="post" action="https://4eok.185.8.106.224.sslip.io/h/L120/order">
     <input type="hidden" name="lang" value="en">
     <div style="position:absolute;left:-9999px;opacity:0" aria-hidden="true"><input type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
     <label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Repository URL or stack *</label><input type="text" name="repo" data-wa-field="repo" maxlength="600" required placeholder="https://github.com/org/app (TypeScript/Node/Postgres)" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit" value="https://github.com/org/app (TypeScript/Node/Postgres)"><label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Key onboarding questions *</label><textarea name="questions" data-wa-field="questions" rows="2" maxlength="6000" required placeholder="How does auth middleware work, where are billing webhooks handled, and how to run tests locally?" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit">How does auth middleware work, where are billing webhooks handled, and how to run tests locally?</textarea>
-    <label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Email for delivery notice (optional)</label>
-    <input type="email" name="email" maxlength="600" placeholder="you@company.com" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit">
+    <details style="margin:8px 0 10px;border:1px dashed #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff"><summary style="cursor:pointer;font-size:12px;font-weight:600;color:#475569">+ Optional: get delivery notice by email (not required)</summary><div style="margin-top:6px"><label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Email for delivery notice (optional)</label>
+    <input type="email" name="email" maxlength="600" placeholder="you@company.com" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit"></div></details>
     <label style="display:flex;align-items:flex-start;gap:8px;margin:10px 0 14px;font-size:12px;color:#475569">
       <input type="checkbox" name="consent" value="on" required checked style="margin-top:2px">
       <span>I agree to the Terms, Refund Policy and Privacy Policy. Output is AI-generated and not professional legal/medical/financial advice.</span>
@@ -249,5 +249,70 @@ function copyShare(){
 </section>
 <!-- WA-EXPRESS-ORDER-END -->
 
+<!-- WA-TAP-BAR-START -->
+<style>
+body{padding-bottom:84px}
+#wa-tap-bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,.96);backdrop-filter:blur(8px);border-top:1px solid #334155;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 -4px 18px rgba(0,0,0,.25)}
+#wa-tap-bar button{border:none;border-radius:8px;padding:10px 16px;font:700 13px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+#wa-tap-free{background:#16a34a;color:#fff;flex:1;max-width:360px}
+#wa-tap-free:hover{background:#15803d}
+#wa-tap-share{background:#334155;color:#f8fafc}
+#wa-tap-share:hover{background:#475569}
+@media(max-width:520px){#wa-tap-bar{padding:8px 10px;gap:8px}#wa-tap-bar button{padding:10px 12px;font-size:12px}}
+</style>
+<div id="wa-tap-bar" role="region" aria-label="Quick 1-Tap Free Run">
+  <button type="button" id="wa-tap-free">⚡ Free 60s Onboarding Pack (No Email)</button>
+  <button type="button" id="wa-tap-share">🔗 Share #r=</button>
+</div>
+<script>
+(function(){
+  var B='https://4eok.185.8.106.224.sslip.io/api/b';
+  var t0=performance.now();
+  var form=document.getElementById('wa-order-form-L120');
+  var trustedTap=false;
+  function sendEv(ev){
+    try{
+      var ref=document.referrer||(location.search.indexOf('utm_')>=0?'utm:'+location.search.slice(0,120):(location.hash.indexOf('r=')>=0?'utm:#r':''));
+      var p=JSON.stringify({p:'gh:/codebase-onboarding-qa-mcp/',e:ev,d:Math.round(performance.now()-t0),a:1,r:ref});
+      if(navigator.sendBeacon)navigator.sendBeacon(B,p);
+    }catch(e){}
+  }
+  if(form){
+    form.addEventListener('submit',function(e){
+      if(/Edge\/1[2-8]\.|Chrome\/79\.|HeadlessChrome/i.test(navigator.userAgent||'')){e.preventDefault();return false;}
+      if(!e.isTrusted&&!trustedTap){e.preventDefault();return false;}
+      sendEv('cta');
+    });
+  }
+  var fb=document.getElementById('wa-tap-free');
+  if(fb){
+    fb.addEventListener('click',function(e){
+      if(!e.isTrusted)return;
+      if(form){
+        var freeBtn=form.querySelector('button[type="submit"][value="free"]')||form.querySelector('button[type="submit"]');
+        if(freeBtn){
+          trustedTap=true;
+          freeBtn.click();
+          setTimeout(function(){trustedTap=false;},1000);
+          return;
+        }
+      }
+      window.location.href='https://4eok.185.8.106.224.sslip.io/h/L120?utm_source=wa_tapbar';
+    });
+  }
+  var sb=document.getElementById('wa-tap-share');
+  if(sb){
+    sb.addEventListener('click',function(e){
+      if(!e.isTrusted)return;
+      sendEv('share');
+      var u=location.origin+location.pathname+'#r=1';
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(u).then(function(){sb.textContent='✓ Copied';setTimeout(function(){sb.textContent='🔗 Share #r=';},1600);}).catch(function(){});
+      }
+    });
+  }
+})();
+</script>
+<!-- WA-TAP-BAR-END -->
 </body>
 </html>
