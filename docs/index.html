@@ -31,11 +31,6 @@
 <meta property="og:url" content="https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/">
 <link rel="canonical" href="https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Free Codebase Onboarding Plan & Architecture Q&A Generator", "url": "https://qordjr2037-ctrl.github.io/codebase-onboarding-qa-mcp/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Generate a 30-60-90 day developer onboarding guide, architecture map, and starter Q&A from any repository structure."}</script>
-<meta property="og:image" content="https://qordjr2037-ctrl.github.io/workflow-playbooks/og-card.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://qordjr2037-ctrl.github.io/workflow-playbooks/og-card.png">
 </head>
 <body>
 <div class="wrap">
@@ -214,7 +209,7 @@ function copyShare(){
       <span>I agree to the Terms, Refund Policy and Privacy Policy. Output is AI-generated and not professional legal/medical/financial advice.</span>
     </label>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
-      <button type="submit" name="plan" value="free" style="padding:11px 20px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">Try 1 free first — 60s full report (No card)</button>
+      <button type="submit" name="plan" value="free" onclick="if(event&&event.isTrusted===false)return;window._waTapTrustedTs=Date.now();" style="padding:11px 20px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">Try 1 free first — 60s full report (No card)</button>
       <button type="submit" style="padding:11px 18px;background:#fff;color:#1e293b;border:1px solid #94a3b8;border-radius:8px;font-weight:700;cursor:pointer">Pay &amp; start · US$ 300 / month</button>
     </div>
   </form>
@@ -285,14 +280,14 @@ body{padding-bottom:84px}
   if(form){
     form.addEventListener('submit',function(e){
       if(/Edge\/1[2-8]\.|Chrome\/79\.|HeadlessChrome/i.test(navigator.userAgent||'')){e.preventDefault();return false;}
-      if(!e.isTrusted&&!trustedTap){e.preventDefault();return false;}
+      if(navigator.webdriver||(!e.isTrusted&&!trustedTap&&!(window._waTapTrustedTs&&Date.now()-window._waTapTrustedTs<2000))){e.preventDefault();return false;}
       sendEv('cta');
     });
   }
   var fb=document.getElementById('wa-tap-free');
   if(fb){
     fb.addEventListener('click',function(e){
-      if(!e.isTrusted)return;
+      if(navigator.webdriver||(!e.isTrusted&&!(window._waTapTrustedTs&&Date.now()-window._waTapTrustedTs<1500)))return;window._waTapTrustedTs=Date.now();
       if(form){
         var freeBtn=form.querySelector('button[type="submit"][value="free"]')||form.querySelector('button[type="submit"]');
         if(freeBtn){
