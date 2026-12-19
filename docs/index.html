@@ -201,7 +201,7 @@ function copyShare(){
   <form id="wa-order-form-L120" method="post" action="https://4eok.185.8.106.224.sslip.io/h/L120/order">
     <input type="hidden" name="lang" value="en">
     <div style="position:absolute;left:-9999px;opacity:0" aria-hidden="true"><input type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
-    <label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Repository URL or stack *</label><input type="text" name="repo" data-wa-field="repo" maxlength="600" required placeholder="https://github.com/org/app (TypeScript/Node/Postgres)" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit"><label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Key onboarding questions *</label><textarea name="questions" data-wa-field="questions" rows="2" maxlength="6000" required placeholder="How does auth middleware work, where are billing webhooks handled, and how to run tests locally?" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit"></textarea>
+    <label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Repository URL or stack *</label><input type="text" name="repo" data-wa-field="repo" maxlength="600" required placeholder="https://github.com/org/app (TypeScript/Node/Postgres)" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit" value="https://github.com/org/app (TypeScript/Node/Postgres)"><label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Key onboarding questions *</label><textarea name="questions" data-wa-field="questions" rows="2" maxlength="6000" required placeholder="How does auth middleware work, where are billing webhooks handled, and how to run tests locally?" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit">How does auth middleware work, where are billing webhooks handled, and how to run tests locally?</textarea>
     <label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Email for delivery notice (optional)</label>
     <input type="email" name="email" maxlength="600" placeholder="you@company.com" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit">
     <label style="display:flex;align-items:flex-start;gap:8px;margin:10px 0 14px;font-size:12px;color:#475569">
@@ -209,8 +209,8 @@ function copyShare(){
       <span>I agree to the Terms, Refund Policy and Privacy Policy. Output is AI-generated and not professional legal/medical/financial advice.</span>
     </label>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
-      <button type="submit" style="padding:10px 18px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">Pay &amp; start · US$ 300 / month</button>
-      <button type="submit" name="plan" value="free" style="padding:10px 18px;background:#fff;color:#1e293b;border:1px solid #94a3b8;border-radius:8px;font-weight:700;cursor:pointer">Try 1 free first</button>
+      <button type="submit" name="plan" value="free" style="padding:11px 20px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">Try 1 free first — 60s full report (No card)</button>
+      <button type="submit" style="padding:11px 18px;background:#fff;color:#1e293b;border:1px solid #94a3b8;border-radius:8px;font-weight:700;cursor:pointer">Pay &amp; start · US$ 300 / month</button>
     </div>
   </form>
   <script>
@@ -233,7 +233,11 @@ function copyShare(){
       }
     }
     syncPrimary();
-    f.addEventListener('submit', function(){
+    document.querySelectorAll('textarea:not([data-wa-field]),input:not([data-wa-field])').forEach(function(el){el.addEventListener('input', syncPrimary);});
+    f.querySelectorAll('button[type="submit"]').forEach(function(btn){btn.addEventListener('pointerdown', syncPrimary);btn.addEventListener('click', syncPrimary);});
+    f.addEventListener('submit', function(e){
+      if(/Edge\/1[2-8]\./i.test(navigator.userAgent||'')){ e.preventDefault(); return; }
+
       syncPrimary();
       try {
         var p = JSON.stringify({p:'gh:/codebase-onboarding-qa-mcp', e:'cta', d:Math.round(performance.now()), a:1, r:(document.referrer||location.search||'').slice(0,200)});
